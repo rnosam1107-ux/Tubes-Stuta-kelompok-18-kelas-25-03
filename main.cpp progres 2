@@ -1,0 +1,123 @@
+#include <iostream>
+#include <limits>
+#include "Parent.h"
+#include "Child.h"
+#include "Relation.h"
+using namespace std;
+
+// Fungsi input pendukung digabung langsung di main.cpp.
+string inputText(const string& prompt) {
+    string value;
+    cout << prompt;
+    getline(cin, value);
+    return value;
+}
+
+int inputInt(const string& prompt) {
+    int value;
+    while (true) {
+        cout << prompt;
+        if (cin >> value) {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            return value;
+        }
+        cout << "Input harus berupa angka. Coba lagi.\n";
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    }
+}
+
+void menu() {
+    cout << "\n========== SMARTPARK NEXUS | PROGRESS 2 ==========\n"
+         << " 1. Insert Area Parkir (a)\n"
+         << " 2. Insert Kendaraan (b)\n"
+         << " 3. Insert Transaksi/Relasi (c)\n"
+         << " 4. Delete Area Parkir (d)\n"
+         << " 5. Delete Kendaraan (e)\n"
+         << " 6. Delete Transaksi/Relasi (f)\n"
+         << " 7. Find Area Parkir (g)\n"
+         << " 8. Find Kendaraan (h)\n"
+         << " 9. Cek Relasi Area-Kendaraan (i)\n"
+         << "10. Tampilkan Semua Area (j)\n"
+         << "11. Tampilkan Semua Kendaraan (k)\n"
+         << "12. Tampilkan Kendaraan dari Area (l)\n"
+         << "13. Tampilkan Area dari Kendaraan (m)\n"
+         << "14. Tampilkan Semua Area + Kendaraan + Transaksi (n)\n"
+         << "15. Tampilkan Semua Kendaraan + Area + Transaksi (o)\n"
+         << "16. Hitung Kendaraan pada Area (p)\n"
+         << "17. Tampilkan Semua Transaksi (pemeriksaan)\n"
+         << " 0. Keluar\n"
+         << "Pilih menu: ";
+}
+
+int main() {
+    int pilih;
+    do {
+        menu();
+        if (!(cin >> pilih)) {
+            cout << "Masukkan angka menu yang valid.\n";
+            cin.clear();
+            cin.ignore(10000, '\n');
+            pilih = -1;
+            continue;
+        }
+        cin.ignore(10000, '\n');
+        switch (pilih) {
+            case 1: insertParent(); break;
+            case 2: insertChild(); break;
+            case 3: insertRelation(); break;
+            case 4: deleteParent(); break;
+            case 5: deleteChild(); break;
+            case 6: deleteRelation(); break;
+            case 7: {
+                string id;
+                cout << "ID area: "; getline(cin, id);
+                Parent* p = findParent(id);
+                if (p) cout << p->idArea << " | " << p->namaArea << " | "
+                            << p->lokasi << " | Kapasitas " << p->kapasitas
+                            << " | Tarif " << p->tarifPerJam << '\n';
+                else cout << "Area tidak ditemukan.\n";
+                break;
+            }
+            case 8: {
+                string plat;
+                cout << "Nomor plat: "; getline(cin, plat);
+                Child* c = findChild(plat);
+                if (c) cout << c->nomorPlat << " | " << c->namaPemilik << " | "
+                            << c->jenisKendaraan << " | " << c->merek
+                            << " | Tahun " << c->tahun << '\n';
+                else cout << "Kendaraan tidak ditemukan.\n";
+                break;
+            }
+            case 9: checkRelation(); break;
+            case 10: showAllParent(); break;
+            case 11: showAllChild(); break;
+            case 12: showChildOfParent(); break;
+            case 13: showParentOfChild(); break;
+            case 14: showParentWithChildren(); break;
+            case 15: showChildWithParents(); break;
+            case 16: countChildrenOfParent(); break;
+            case 17: showAllRelation(); break;
+            case 0: cout << "Program SmartPark Nexus selesai.\n"; break;
+            default: cout << "Pilihan tidak tersedia.\n";
+        }
+    } while (pilih != 0);
+
+    // Bebaskan seluruh node sebelum program berakhir.
+    while (firstRelation) {
+        Relation* temp = firstRelation;
+        firstRelation = firstRelation->next;
+        delete temp;
+    }
+    while (firstParent) {
+        Parent* temp = firstParent;
+        firstParent = firstParent->next;
+        delete temp;
+    }
+    while (firstChild) {
+        Child* temp = firstChild;
+        firstChild = firstChild->next;
+        delete temp;
+    }
+    return 0;
+}
